@@ -1,14 +1,24 @@
-# NKP agent harness
+# NKP agent skills
 
-Deploy [Nutanix Kubernetes Platform (NKP)](https://www.nutanix.com/products/kubernetes-management-platform)
-2.19 on Nutanix AHV end to end with a set of small, idempotent scripts, and let
-an AI coding agent run them safely.
+Agent Skills for operating [Nutanix Kubernetes Platform (NKP)](https://www.nutanix.com/products/kubernetes-management-platform)
+2.19 on Nutanix AHV, backed by a set of small, idempotent scripts that an AI
+coding agent can run safely.
 
-The scripts work on their own. The repository also includes the instructions
-an agent needs to operate them: rules, a step-by-step procedure, and a
-permission policy. It has been tested with OpenCode, but
-nothing in it is specific to one tool: any agent that reads `AGENTS.md` and can
-run shell commands can use it.
+The scripts work on their own. For agents, the repository includes
+[Agent Skills](skills/) with the step-by-step procedures and an
+[AGENTS.md](AGENTS.md) with the rules that always apply. Nothing in it is
+specific to one tool: any agent that reads `AGENTS.md` and can run shell
+commands can use it. Tool-specific setups, such as a permission policy, live in
+[examples/](examples/).
+
+## Skills
+
+| Skill | What it does |
+| --- | --- |
+| [`nkp-deploy`](skills/nkp-deploy/SKILL.md) | Deploys NKP end to end (stages 00-07): finds the current stage, runs the next one, verifies it and recovers from failures |
+
+Future skills go in `skills/<name>/` and share the scripts, `config.env`,
+`.env.secrets` and state of this repository.
 
 > This is a community project, not an official Nutanix product. It does not
 > include NKP: you need your own NKP entitlement, license key and download
@@ -22,7 +32,7 @@ the others.
 ```mermaid
 flowchart LR
   subgraph ctrl [Controller]
-    scripts[Scripts and AI agent]
+    scripts["Starts every stage, runs 00, 01 and 99, hosts your AI agent"]
   end
   subgraph ahv [Nutanix AHV]
     pc[Prism Central]
@@ -40,14 +50,16 @@ flowchart LR
 
 | Place | What runs there | Provided by |
 | --- | --- | --- |
-| Controller | The stage scripts start here, plus OpenTofu (stages 00, 01, 99) and your AI agent | You: any machine with a checkout of this repository (see [Choosing a controller](#choosing-a-controller)) |
+| Controller | You start every stage here. Stages 00, 01 and 99 run here (OpenTofu and the Prism Central API). Your AI agent runs here too | You: any machine with a checkout of this repository (see [Choosing a controller](#choosing-a-controller)) |
 | Prism Central | Downloads the node images and creates the VMs | Your Nutanix environment |
-| Bootstrap VM | All NKP work: the `nkp` CLI, Docker, the temporary bootstrap cluster, `kubectl` (stages 02-07) | Stage 01 creates it on AHV |
+| Bootstrap VM | Stages 02-07 run here, started from the controller over SSH. All NKP work happens here: the `nkp` CLI, Docker, the temporary bootstrap cluster, `kubectl` | Stage 01 creates it on AHV |
 | Management and workload clusters | NKP itself | Stages 03 and 05 |
 
-You never log in to the bootstrap VM to run anything. Every stage starts on the
-controller; stages 02-07 copy the scripts and settings to the VM and run there
-over SSH, with the output shown on the controller. After stage 03 the
+You never log in to the bootstrap VM to run anything. You start every stage on
+the controller. Stages 00, 01 and 99 do their work there. For stages 02-07 the
+script first copies `scripts/`, `config.env` and `.env.secrets` to the VM, then
+runs itself there over SSH; the work happens on the VM and the output is shown
+on the controller. After stage 03 the
 management cluster is self-managed, so the clusters do not depend on the
 bootstrap VM or the controller.
 
@@ -128,22 +140,27 @@ so if your tool discovers skills from its own folder (for example
 Agents must never see secret values. Keep `.env.secrets`, kubeconfigs, the SSH
 key and the OpenTofu state out of the agent's context. If your tool supports
 ignore files or permission rules, block those paths (see the read and bash
-rules in [opencode.json](opencode.json) for an example).
+rules in [examples/opencode/opencode.json](examples/opencode/opencode.json) for an example).
 
-### Experimental
+### Examples
 
-- [opencode.json](opencode.json) and [scripts/opencode.sh](scripts/opencode.sh):
-  [OpenCode](https://opencode.ai) with any OpenAI-compatible model endpoint and
-  optional NKP and Prism Central MCP servers. The launcher starts OpenCode with
-  a minimal environment so secrets never reach the agent. Settings are in the
-  experimental section of `config.env.example`.
+Tool-specific setups live in [examples/](examples/). They are optional, and
+more are welcome.
+
+- [examples/opencode/](examples/opencode/): a permission policy and a launcher
+  for [OpenCode](https://opencode.ai) with any OpenAI-compatible model endpoint
+  and optional NKP and Prism Central MCP servers. Experimental.
+
+### Not implemented yet
+
 - GitOps delivery (pull requests instead of direct apply for stages 04-06) is
   planned but not implemented.
 
 ## Choosing a controller
 
-The controller only starts the scripts and holds their state; the heavy work
-happens on Prism Central and the bootstrap VM. Any Linux or macOS environment
+The controller starts every stage, runs the light ones (00, 01 and 99) and
+holds their state; the heavy work happens on Prism Central and the bootstrap
+VM. Any Linux or macOS environment
 with the prerequisites works, for example a laptop, a jump host inside the
 Nutanix network, a CI job, or a container with an agent tool inside. Whichever
 you pick, check these points.
@@ -201,8 +218,9 @@ affect.
 | `scripts/` | Stage scripts; `lib.sh` holds the shared helpers |
 | `images/` | OpenTofu module that imports the node images into Prism Central |
 | `bootstrap-node/` | OpenTofu module and cloud-init for the bootstrap VM |
-| [`docs/`](docs/) | Manual runbooks in deployment order, from the [bootstrap node](docs/00-bootstrap-node.md) to [adding Open WebUI as a catalog app](docs/05-catalog-app-open-webui.md) |
-| `skills/nkp-deploy/` | The agent's deployment procedure (`SKILL.md`) |
+| [`docs/`](docs/) | Manual runbooks in deployment order, from the [bootstrap node](docs/00-bootstrap-node.md) to the [project](docs/04-project.md) |
+| [`skills/`](skills/) | Agent Skills; today `nkp-deploy` with the deployment procedure (`SKILL.md`) |
+| [`examples/`](examples/) | Optional, tool-specific setups, such as OpenCode |
 | `.github/` | Contributing guide, security policy, pull request template, CI |
 | `config.env.example`, `.env.secrets.example` | Templates for your settings and secrets |
 | `.state/`, `kubeconfigs/` | Local runtime state and kubeconfig copies (gitignored) |

@@ -1,10 +1,12 @@
 # NKP 2.19 on Nutanix AHV: agent instructions
 
-This repository deploys Nutanix Kubernetes Platform (NKP) on Nutanix AHV end to
-end with scripts. You operate it by running those scripts and checking their
-results. For any deployment, status, resume or recovery task, read and follow
-[SKILL.md](skills/nkp-deploy/SKILL.md) first: it is the step-by-step procedure. This file holds
-the rules that always apply.
+This repository holds agent skills for Nutanix Kubernetes Platform (NKP) on
+Nutanix AHV, backed by scripts. You operate it by running those scripts and
+checking their results. For a task covered by a skill in `skills/`, read and
+follow that skill first. Today that is
+[skills/nkp-deploy/SKILL.md](skills/nkp-deploy/SKILL.md) for any deployment,
+status, resume or recovery task. This file holds the rules that always apply to
+every skill.
 
 ## Hard rules
 
@@ -72,7 +74,7 @@ run there; the other stages run on the bootstrap VM over SSH.
 - `kubeconfigs/`: local copies of cluster kubeconfigs on the controller. Gitignored; never read or print them.
 - `docs/`: manual runbooks, numbered in deployment order (reference only).
 - `skills/nkp-deploy/SKILL.md`: the deployment procedure.
-- `opencode.json`, `scripts/opencode.sh`: experimental OpenCode setup with a permission policy.
+- `examples/`: optional, tool-specific setups (OpenCode).
 
 Stages 02-07 copy `scripts/`, `config.env` and `.env.secrets` to
 `~/nkp-automation` on the VM and re-run themselves there. Cluster kubeconfigs
