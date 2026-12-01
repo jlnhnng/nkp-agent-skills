@@ -1,0 +1,26 @@
+# Local configuration and secrets (templates: *.example)
+config.env
+.env.secrets
+.env.secrets.*
+!.env.secrets.example
+bootstrap-node/tofu.tfvars
+
+# Runtime state: VM address, logs, generated manifests, dashboard credentials
+.state/
+
+# Local copies of cluster kubeconfigs
+kubeconfigs/
+*.kubeconfig
+*.conf
+
+# OpenTofu: providers, state (contains the generated SSH private key)
+**/.terraform/
+*.tfstate
+*.tfstate.*
+
+# Generated SSH key pair for the bootstrap VM
+bootstrap-node/nutanix_ssh_key
+bootstrap-node/nutanix_ssh_key.pub
+
+# Editor and OS files
+.DS_Store

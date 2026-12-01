@@ -1,0 +1,74 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": ["AGENTS.md", "skills/nkp-deploy/SKILL.md"],
+  "provider": {
+    "llm": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "SLM or LLM endpoint",
+      "options": {
+        "baseURL": "{env:LLM_BASE_URL}",
+        "apiKey": "{env:LLM_API_KEY}"
+      },
+      "models": {}
+    }
+  },
+  "mcp": {
+    "nkp": {
+      "type": "remote",
+      "url": "{env:NKP_MCP_URL}",
+      "enabled": false
+    },
+    "prism": {
+      "type": "remote",
+      "url": "{env:PRISM_MCP_URL}",
+      "enabled": false
+    }
+  },
+  "permission": {
+    "read": {
+      "*": "allow",
+      "*.env.secrets": "deny",
+      "*.env.secrets.*": "deny",
+      "*.env.secrets.example": "allow",
+      "*nutanix_ssh_key": "deny",
+      "*.tfstate": "deny",
+      "*.tfstate.*": "deny",
+      "*.conf": "deny",
+      "*.kubeconfig": "deny",
+      "*kubeconfigs/*": "deny",
+      "*dashboard.txt": "deny"
+    },
+    "edit": "ask",
+    "webfetch": "ask",
+    "bash": {
+      "*": "ask",
+      "ls *": "allow",
+      "pwd": "allow",
+      "git status*": "allow",
+      "git diff*": "allow",
+      "git log*": "allow",
+      "gh pr view*": "allow",
+      "gh pr list*": "allow",
+      "gh pr status*": "allow",
+      "*scripts/0*": "ask",
+      "*scripts/run-all.sh*": "ask",
+      "*99-destroy.sh*": "deny",
+      "*nkp delete*": "deny",
+      "*tofu destroy*": "deny",
+      "*gh pr merge*": "deny",
+      "*gh pr close*": "deny",
+      "*git push*--force*": "deny",
+      "*git push*origin main*": "deny",
+      "*git push*HEAD:main*": "deny",
+      "env*": "deny",
+      "printenv*": "deny",
+      "*.env.secrets*": "deny",
+      "*nutanix_ssh_key*": "deny",
+      "*kubeconfigs/*": "deny",
+      "*terraform.tfstate*": "deny",
+      "*dashboard.txt*": "deny"
+    },
+    "nkp_*": "ask",
+    "prism_*": "ask"
+  }
+}

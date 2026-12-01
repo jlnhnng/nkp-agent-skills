@@ -1,0 +1,23 @@
+# Manual use only: copy to tofu.tfvars and replace every example value, then run
+#   tofu apply -var-file=tofu.tfvars
+# The automation (scripts/01-bootstrap-vm.sh) does not use this file; it passes
+# values from ../config.env and ../.env.secrets as TF_VAR_* environment variables.
+
+nutanix_user     = "admin"
+nutanix_password = "change-me"
+nutanix_endpoint = "10.0.0.10"
+nutanix_port     = 9440
+nutanix_insecure = true
+
+prism_element_cluster_name = "PE-CLUSTER"
+subnet_name                = "primary-subnet"
+image_name                 = "noble-server-cloudimg-amd64.img"
+
+vm_name      = "nkp-bootstrap"
+num_vcpus    = 4
+memory_gb    = 8
+disk_size_gb = 100
+
+# An SSH key pair for the "nutanix" user is generated automatically and the
+# private key is written to ./nutanix_ssh_key
+ssh_private_key_filename = "nutanix_ssh_key"
